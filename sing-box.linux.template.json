@@ -1,0 +1,169 @@
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "auto_route": true,
+      "auto_redirect": true,
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    },
+    {
+      "type": "selector",
+      "tag": "Proxy",
+      "outbounds": [
+        {{ "" | NotesName }}
+      ]
+    },
+    {{ Nodes }}
+  ],
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "system-dns"
+      },
+      {
+        "type": "https",
+        "tag": "proxy-doh",
+        "server": "cloudflare-dns.com",
+        "domain_resolver": "system-dns",
+        "detour": "Proxy"
+      }
+    ],
+    "rules": [
+      {
+        "domain": [
+          "localhost",
+          "sub.zclkkk.com"
+        ],
+        "domain_suffix": [
+          "local",
+          "lan",
+          "home.arpa"
+        ],
+        "action": "route",
+        "server": "system-dns"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-steam",
+          "geosite-epicgames",
+          "geosite-apple",
+          "geosite-win-update"
+        ],
+        "action": "route",
+        "server": "system-dns"
+      }
+    ],
+    "final": "proxy-doh"
+  },
+  "http_clients": [
+    {
+      "tag": "rule-download",
+      "detour": "Proxy"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "system-dns",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "domain": [
+          "localhost",
+          "sub.zclkkk.com"
+        ],
+        "domain_suffix": [
+          "local",
+          "lan",
+          "home.arpa"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "geosite-cn",
+          "geosite-steam",
+          "steam-sdr-ip",
+          "geosite-epicgames",
+          "geosite-apple",
+          "geosite-win-update"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-steam",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/steam.srs",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "steam-sdr-ip",
+        "format": "source",
+        "url": "https://raw.githubusercontent.com/zclkkk/sing-box-configs/refs/heads/main/steam-sdr.json",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-epicgames",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/epicgames.srs",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-apple",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/apple.srs",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-win-update",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/win-update.srs",
+        "http_client": "rule-download"
+      }
+    ],
+    "final": "Proxy"
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true
+    }
+  }
+}

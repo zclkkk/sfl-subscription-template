@@ -104,6 +104,7 @@
       {
         "rule_set": [
           "geosite-cn",
+          "geoip-cn",
           "geosite-steam",
           "steam-sdr-ip",
           "geosite-epicgames",
@@ -120,6 +121,13 @@
         "tag": "geosite-cn",
         "format": "binary",
         "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs",
+        "http_client": "rule-download"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/cn.srs",
         "http_client": "rule-download"
       },
       {
